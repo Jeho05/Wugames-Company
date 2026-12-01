@@ -9,6 +9,7 @@ import { BrandMark } from "@/app/components/ui/brand-mark";
 import { Icon } from "@/app/components/ui/app-icon";
 import { TwoFaForm } from "@/app/components/workspace/two-fa-form";
 import { useAuth } from "@/app/lib/auth-context";
+import { TWO_FACTOR_LOGIN_ENABLED } from "@/app/lib/auth-flags";
 import { WorkspaceCommandSearch } from "@/app/components/workspace/workspace-command-search";
 import { getHealth } from "@/app/lib/api/health";
 import { API_BASE_URL, getSession } from "@/app/lib/api-client";
@@ -580,19 +581,21 @@ export function BackOfficeShell({ children }: BackOfficeShellProps) {
                       </span>
                       Mon profil
                     </button>
-                    <button
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50 hover:text-[#17294b]"
-                      onClick={() => {
-                        setUserMenuOpen(false);
-                        setShowTwoFa(true);
-                      }}
-                      type="button"
-                    >
-                      <span className="grid size-7 place-items-center rounded-lg bg-[#edf3f9] text-[#426b95]">
-                        <Icon name="shield" size={15} />
-                      </span>
-                      Sécurité · 2FA
-                    </button>
+                    {TWO_FACTOR_LOGIN_ENABLED ? (
+                      <button
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-slate-600 transition hover:bg-slate-50 hover:text-[#17294b]"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          setShowTwoFa(true);
+                        }}
+                        type="button"
+                      >
+                        <span className="grid size-7 place-items-center rounded-lg bg-[#edf3f9] text-[#426b95]">
+                          <Icon name="shield" size={15} />
+                        </span>
+                        Sécurité · 2FA
+                      </button>
+                    ) : null}
                     <button
                       className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-bold text-red-600 transition hover:bg-red-50"
                       onClick={handleLogout}

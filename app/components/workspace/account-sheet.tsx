@@ -11,6 +11,7 @@ import { updateClient } from "@/app/lib/api/clients";
 import { getFidelite } from "@/app/lib/api/client-space";
 import type { Fidelite } from "@/app/lib/contracts";
 import { TwoFaForm } from "@/app/components/workspace/two-fa-form";
+import { TWO_FACTOR_LOGIN_ENABLED } from "@/app/lib/auth-flags";
 
 type AccountSheetProps = {
   open: boolean;
@@ -299,26 +300,28 @@ export function AccountSheet({ open, onClose }: AccountSheetProps) {
             </div>
           ) : null}
 
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-[#fafbfd] px-4 py-3.5 dark:border-white/5 dark:bg-white/[0.03]">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#17294b]/[0.06] text-[#17294b] dark:bg-white/[0.06] dark:text-slate-300">
-                <Icon name="shield" size={16} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-slate-700 dark:text-slate-300">Double authentification</p>
-                <p className="mt-0.5 text-[11px] text-slate-400">
-                  {currentUser.twoFactorEnabled ? "Activée — compte protégé" : "Recommandée pour vos accès"}
-                </p>
+          {TWO_FACTOR_LOGIN_ENABLED ? (
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-[#fafbfd] px-4 py-3.5 dark:border-white/5 dark:bg-white/[0.03]">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#17294b]/[0.06] text-[#17294b] dark:bg-white/[0.06] dark:text-slate-300">
+                  <Icon name="shield" size={16} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-700 dark:text-slate-300">Double authentification</p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">
+                    {currentUser.twoFactorEnabled ? "Activée — compte protégé" : "Recommandée pour vos accès"}
+                  </p>
+                </div>
               </div>
+              <button
+                className="shrink-0 rounded-xl border border-slate-200 px-3 py-2 text-[11px] font-bold text-slate-600 transition hover:border-slate-300 hover:text-[#17294b] dark:border-white/10 dark:text-slate-300"
+                onClick={() => setTwoFaOpen(true)}
+                type="button"
+              >
+                Gérer
+              </button>
             </div>
-            <button
-              className="shrink-0 rounded-xl border border-slate-200 px-3 py-2 text-[11px] font-bold text-slate-600 transition hover:border-slate-300 hover:text-[#17294b] dark:border-white/10 dark:text-slate-300"
-              onClick={() => setTwoFaOpen(true)}
-              type="button"
-            >
-              Gérer
-            </button>
-          </div>
+          ) : null}
         </div>
       </aside>
       {twoFaOpen ? (

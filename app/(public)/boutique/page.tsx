@@ -146,7 +146,7 @@ export default function BoutiquePage() {
         },
         quantite: item.quantity,
       }));
-      await passerCommandeApi(user.filialeId, lignes, phone, payment as any);
+      await passerCommandeApi(user.filialeId, lignes, phone, payment as "mtn" | "moov" | "wave" | "carte");
       setCheckoutOpen(false);
       setCartOpen(false);
       setOrderDone(true);

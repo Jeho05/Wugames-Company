@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { ApiError, authTrace } from "@/app/lib/api-client";
+import { TWO_FACTOR_LOGIN_ENABLED } from "@/app/lib/auth-flags";
 import { useAuth } from "@/app/lib/auth-context";
 import { Icon } from "@/app/components/ui/app-icon";
 import { LoadingButton } from "@/app/components/ui/loading-button";
@@ -105,7 +106,7 @@ export function WorkerLoginForm() {
     }
   }
 
-  if (pending2fa) {
+  if (pending2fa && TWO_FACTOR_LOGIN_ENABLED) {
     return (
       <form className="mt-6 space-y-4" onSubmit={handleTwoFactorSubmit}>
         <div className="rounded-xl border border-amber-200/20 bg-amber-400/10 px-3.5 py-2.5">

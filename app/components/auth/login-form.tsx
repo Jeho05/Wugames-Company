@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { ApiError, authTrace, getSafeRedirect } from "@/app/lib/api-client";
+import { TWO_FACTOR_LOGIN_ENABLED } from "@/app/lib/auth-flags";
 import { useAuth } from "@/app/lib/auth-context";
 import { confirmPasswordReset, requestPasswordReset } from "@/app/lib/api/auth";
 import { Icon } from "@/app/components/ui/app-icon";
@@ -167,7 +168,7 @@ export function LoginForm() {
     }
   }
 
-  if (pending2fa) {
+  if (pending2fa && TWO_FACTOR_LOGIN_ENABLED) {
     return (
       <form className="mt-6 space-y-4" onSubmit={handleTwoFactorSubmit}>
         <div className="rounded-xl border border-sky-100 bg-[#edf6ff] px-3.5 py-2.5">

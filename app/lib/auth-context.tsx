@@ -8,6 +8,7 @@ import * as clientSpaceApi from "@/app/lib/api/client-space";
 import * as filialesApi from "@/app/lib/api/filiales";
 import * as usersApi from "@/app/lib/api/users";
 import { ApiError, authTrace, clearSession, computeExpiry, ensureFreshSession, getSession, persistAuthenticatedSession, retrySessionCookieSync, sessionExpiryMs, subscribeAuth } from "@/app/lib/api-client";
+import { TWO_FACTOR_LOGIN_ENABLED } from "@/app/lib/auth-flags";
 import type { AuthUserDto, RoleCode } from "@/app/lib/contracts";
 
 export type AuthUser = {
@@ -544,18 +545,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setPhase("authenticating");
       try {
         const result = await authApi.login(email, password);
-        if ("requires_2fa" in result) {
-          pending2faRef.current = { userId: result.user_id };
-          setPending2fa({ userId: result.user_id });
-          setPhase("idle");
-          return "2fa-required";
+        // Session complète d'abord : ne jamais bloquer sur un challenge 2FA
+        // si le backend a déjà émis les jetons.
+        if (authApi.isAuthTokens(result)) {
+          pending2faRef.current = null;
+          setPending2fa(null);
+          setSessionExpired(false);
+          await hydrate(result);
+          return "authenticated";
         }
-        pending2faRef.current = null;
-        setSessionExpired(false);
-        // hydrate() propage l'échec cookie : l'appelant affiche un retry
-        // SANS redemander le mot de passe (tokens conservés).
-        await hydrate(result);
-        return "authenticated";
+        if (!TWO_FACTOR_LOGIN_ENABLED) {
+          // 2FA désactivée dans l'interface (cf. app/lib/auth-flags.ts) :
+          // aucun écran de code n'est proposé, l'utilisateur n'est pas laissé
+          // sur un formulaire qui ne peut pas aboutir.
+          throw new ApiError(
+            403,
+            "La double authentification est désactivée dans cette interface. Demandez à l'administrateur de désactiver la 2FA sur ce compte, puis reconnectez-vous.",
+          );
+        }
+        pending2faRef.current = { userId: result.user_id };
+        setPending2fa({ userId: result.user_id });
+        setPhase("idle");
+        return "2fa-required";
       } catch (error) {
         setPhase("idle");
         throw error;

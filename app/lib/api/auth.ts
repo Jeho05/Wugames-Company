@@ -1,7 +1,6 @@
 import { apiFetch, apiFetchPublic } from "@/app/lib/api-client";
 import type {
   AuthTokens,
-  AuthUserDto,
   JwtPayload,
   MessageResponse,
   RefreshResponse,
@@ -13,6 +12,22 @@ import type {
 export type LoginResult = AuthTokens | Requires2fa;
 
 export type AuthTokensLike = AuthTokens;
+
+/**
+ * Vrai si la réponse de login contient une session utilisable.
+ * On teste le jeton AVANT `requires_2fa` : certains backends renvoient un
+ * champ `requires_2fa` en métadonnée alors que la session est déjà émise.
+ */
+export function isAuthTokens(result: LoginResult): result is AuthTokens {
+  // Le backend peut renvoyer les deux formes ; on ne considère valide qu'une
+  // session réellement exploitable (jeton + utilisateur).
+  const candidate = result as Partial<AuthTokens>;
+  return (
+    typeof candidate.access_token === "string" &&
+    candidate.access_token.length > 0 &&
+    typeof candidate.user?.id === "string"
+  );
+}
 
 export async function login(email: string, password: string): Promise<LoginResult> {
   return apiFetchPublic<LoginResult>("/auth/login", {
