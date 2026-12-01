@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { ApiError, authTrace } from "@/app/lib/api-client";
-import { TWO_FACTOR_LOGIN_ENABLED } from "@/app/lib/auth-flags";
 import { useAuth } from "@/app/lib/auth-context";
 import { Icon } from "@/app/components/ui/app-icon";
 import { LoadingButton } from "@/app/components/ui/loading-button";
@@ -31,6 +30,9 @@ export function WorkerLoginForm() {
       if (error.statusCode === 401) return "Identifiants incorrects ou compte inactif. Contactez votre responsable.";
       if (error.statusCode === 429) return "Trop de tentatives, réessayez dans une minute.";
       if (error.statusCode === 0 || !error.statusCode) return "Impossible de contacter le serveur.";
+      if (/2fa not configured/i.test(error.message)) {
+        return "La 2FA de ce compte est activée mais aucun secret n'est configuré côté serveur : aucun code ne peut être validé. Demandez la désactivation de la 2FA sur ce compte (côté backend).";
+      }
       return error.message;
     }
     return "Une erreur est survenue. Veuillez réessayer.";
@@ -106,7 +108,7 @@ export function WorkerLoginForm() {
     }
   }
 
-  if (pending2fa && TWO_FACTOR_LOGIN_ENABLED) {
+  if (pending2fa) {
     return (
       <form className="mt-6 space-y-4" onSubmit={handleTwoFactorSubmit}>
         <div className="rounded-xl border border-amber-200/20 bg-amber-400/10 px-3.5 py-2.5">

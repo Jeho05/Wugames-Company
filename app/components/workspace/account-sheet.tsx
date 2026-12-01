@@ -11,7 +11,7 @@ import { updateClient } from "@/app/lib/api/clients";
 import { getFidelite } from "@/app/lib/api/client-space";
 import type { Fidelite } from "@/app/lib/contracts";
 import { TwoFaForm } from "@/app/components/workspace/two-fa-form";
-import { TWO_FACTOR_LOGIN_ENABLED } from "@/app/lib/auth-flags";
+import { TWO_FACTOR_MANAGEMENT_ENABLED } from "@/app/lib/auth-flags";
 
 type AccountSheetProps = {
   open: boolean;
@@ -300,7 +300,7 @@ export function AccountSheet({ open, onClose }: AccountSheetProps) {
             </div>
           ) : null}
 
-          {TWO_FACTOR_LOGIN_ENABLED ? (
+          {TWO_FACTOR_MANAGEMENT_ENABLED ? (
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-[#fafbfd] px-4 py-3.5 dark:border-white/5 dark:bg-white/[0.03]">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#17294b]/[0.06] text-[#17294b] dark:bg-white/[0.06] dark:text-slate-300">

@@ -7,7 +7,7 @@ import { ApiError } from "@/app/lib/api-client";
 import { Icon } from "@/app/components/ui/app-icon";
 import { BreathingDot, Panel, SectionHeader } from "@/app/components/workspace/dev-digital/ui/primitives";
 import { C } from "@/app/components/workspace/dev-digital/theme";
-import { TWO_FACTOR_LOGIN_ENABLED } from "@/app/lib/auth-flags";
+import { TWO_FACTOR_MANAGEMENT_ENABLED } from "@/app/lib/auth-flags";
 import type { JwtPayload } from "@/app/lib/contracts";
 
 type SecurityState =
@@ -42,8 +42,8 @@ export function SecurityPanel({ firstName }: { firstName: string | null }) {
 
   // 2FA désactivée dans l'interface : on n'affiche jamais un état « activé »
   // qui laisserait croire que le mécanisme est opérationnel.
-  const twoFa = state.phase === "ready" && TWO_FACTOR_LOGIN_ENABLED ? state.payload.two_factor_enabled : null;
-  const verified = state.phase === "ready" && TWO_FACTOR_LOGIN_ENABLED ? state.payload.two_factor_verified : null;
+  const twoFa = state.phase === "ready" && TWO_FACTOR_MANAGEMENT_ENABLED ? state.payload.two_factor_enabled : null;
+  const verified = state.phase === "ready" && TWO_FACTOR_MANAGEMENT_ENABLED ? state.payload.two_factor_verified : null;
 
   const label = twoFa && verified ? "2FA VERIFIED" : twoFa ? "2FA NOT VERIFIED" : "2FA DISABLED";
   const color = twoFa && verified ? C.green : twoFa ? C.amber : C.rose;

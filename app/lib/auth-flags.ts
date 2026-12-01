@@ -6,16 +6,14 @@
  */
 
 /**
- * Double authentification (2FA) — désactivée temporairement dans l'interface.
+ * Interface de gestion du 2FA (activer/désactiver depuis le back-office).
  *
- * Le 2FA affiché était activé mais non fonctionnel : l'écran de code bloquait
- * la connexion sans jamais délivrer de session. Tant que ce drapeau est à
- * `false` :
- * - la connexion ne s'arrête jamais sur un challenge 2FA : si le backend
- *   renvoie une session complète, elle est utilisée directement ;
- * - les entrées « Sécurité · 2FA » et les panneaux d'état sont masqués ou
- *   affichés comme désactivés.
+ * Le 2FA était proposé mais non fonctionnel : les entrées « Sécurité · 2FA »
+ * sont donc masquées tant que ce drapeau est à `false`. La vérification à la
+ * connexion n'est PAS contrôlée ici : si le backend exige un code, le front
+ * doit afficher l'écran de saisie, sinon la connexion est impossible (le front
+ * ne peut pas fabriquer de jeton de session).
  *
- * Passer à `true` réactive l'écran de code 2FA (le code front est conservé).
+ * Passer à `true` réactive les entrées de gestion (le code est conservé).
  */
-export const TWO_FACTOR_LOGIN_ENABLED = false;
+export const TWO_FACTOR_MANAGEMENT_ENABLED = false;

@@ -8,7 +8,6 @@ import * as clientSpaceApi from "@/app/lib/api/client-space";
 import * as filialesApi from "@/app/lib/api/filiales";
 import * as usersApi from "@/app/lib/api/users";
 import { ApiError, authTrace, clearSession, computeExpiry, ensureFreshSession, getSession, persistAuthenticatedSession, retrySessionCookieSync, sessionExpiryMs, subscribeAuth } from "@/app/lib/api-client";
-import { TWO_FACTOR_LOGIN_ENABLED } from "@/app/lib/auth-flags";
 import type { AuthUserDto, RoleCode } from "@/app/lib/contracts";
 
 export type AuthUser = {
@@ -554,15 +553,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await hydrate(result);
           return "authenticated";
         }
-        if (!TWO_FACTOR_LOGIN_ENABLED) {
-          // 2FA désactivée dans l'interface (cf. app/lib/auth-flags.ts) :
-          // aucun écran de code n'est proposé, l'utilisateur n'est pas laissé
-          // sur un formulaire qui ne peut pas aboutir.
-          throw new ApiError(
-            403,
-            "La double authentification est désactivée dans cette interface. Demandez à l'administrateur de désactiver la 2FA sur ce compte, puis reconnectez-vous.",
-          );
-        }
+        // Le backend exige un code : c'est lui qui décide, le front ne peut
+        // pas émettre de jeton. On affiche donc l'écran de saisie (sinon la
+        // connexion est définitivement impossible).
         pending2faRef.current = { userId: result.user_id };
         setPending2fa({ userId: result.user_id });
         setPhase("idle");

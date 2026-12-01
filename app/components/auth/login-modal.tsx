@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 import { ApiError } from "@/app/lib/api-client";
-import { TWO_FACTOR_LOGIN_ENABLED } from "@/app/lib/auth-flags";
 import { useAuth } from "@/app/lib/auth-context";
 import { confirmPasswordReset, requestPasswordReset } from "@/app/lib/api/auth";
 import { BrandMark } from "@/app/components/ui/brand-mark";
@@ -47,6 +46,9 @@ export function LoginModal({ open, onClose, onSuccess }: LoginModalProps) {
       if (error.statusCode === 401) return "Identifiants incorrects ou compte inactif.";
       if (error.statusCode === 429) return "Trop de tentatives, réessayez dans une minute.";
       if (error.statusCode === 0 || !error.statusCode) return "Impossible de contacter le serveur.";
+      if (/2fa not configured/i.test(error.message)) {
+        return "La 2FA de ce compte est activée mais aucun secret n'est configuré côté serveur : aucun code ne peut être validé. Demandez la désactivation de la 2FA sur ce compte (côté backend).";
+      }
       return error.message;
     }
     return "Une erreur est survenue. Veuillez réessayer.";
@@ -177,7 +179,7 @@ export function LoginModal({ open, onClose, onSuccess }: LoginModalProps) {
           </p>
         </div>
 
-        {pending2fa && TWO_FACTOR_LOGIN_ENABLED ? (
+        {pending2fa ? (
           <form className="space-y-4" onSubmit={handleTwoFactorSubmit}>
             <div className="rounded-xl border border-sky-100 bg-[#edf6ff] px-3.5 py-2.5">
               <p className="text-[11px] leading-5 text-sky-800">
